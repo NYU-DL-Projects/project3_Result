@@ -1,6 +1,6 @@
 # Saved experimental evidence
 
-[Paper](../report/report.pdf) · [Reproduce](../docs/reproduction.md) · [Evaluation protocol](../docs/evaluation_protocol.md)
+[Paper](../report.pdf) · [Reproduce](../docs/reproduction.md) · [Evaluation protocol](../docs/evaluation_protocol.md)
 
 This directory mirrors the full-run outputs from `MyDrive/DL_Project3/result/`. The [SHA-256 manifest](SHA256SUMS) covers 1,597 original files. Smoke tests and empty placeholders are omitted. The published sample is **211 distinct training runs or stages**, including 40 placement models. Evaluation in 08 and 10 reuses trained models.
 

@@ -1,6 +1,6 @@
 # Reproducing the study
 
-[Paper](../report/report.pdf) · [Results](../result/) · [Evidence by page](report_mapping.md) · [Protocol](evaluation_protocol.md)
+[Paper](../report.pdf) · [Results](../result/) · [Evidence by page](report_mapping.md) · [Protocol](evaluation_protocol.md)
 
 Choose a workflow by the question you want to answer.
 
@@ -8,7 +8,7 @@ Choose a workflow by the question you want to answer.
 |---|---|---|
 | Recompute published statistics | Python 3.12 and four packages | `python report/verify_results.py` |
 | Rebuild the six tables and six figures | Same environment | `make tables figures` |
-| Build the eight-page PDF from included assets | Full TeX Live, latexmk and BibTeX | `make paper` |
+| Build the six-page IEEE PDF from included assets | Full TeX Live, latexmk and BibTeX | `make paper` |
 | Check notebook logic and saved controls | Additional local testing packages | `make protocol` |
 | Train independent models | Colab L4 or A100 and a fresh Google Drive workspace | [Training order](#fresh-training-on-colab) |
 
@@ -42,7 +42,7 @@ The verifier is specific to the frozen archive. It checks the exact data hashes 
 make reproduce
 ```
 
-This regenerates the tables and figures, runs verification, and typesets `report/build/report.pdf`. The distributed [PDF](../report/report.pdf) stays in place. For systems without Make, the equivalent commands are
+This regenerates the tables and figures, runs verification, and updates the [root PDF](../report.pdf) after a successful build. LaTeX uses `report/build/` for intermediate files. For systems without Make, the equivalent commands are
 
 ```sh
 python report/make_tables.py
@@ -50,11 +50,12 @@ python report/make_figures.py
 python report/verify_results.py
 cd report
 latexmk -pdf -outdir=build -halt-on-error -interaction=nonstopmode report.tex
+cp build/report.pdf ../report.pdf
 ```
 
 Run `python report/make_tables.py --check` to compare the table rows without changing any files. The rows live in [report/tables](../report/tables/). Figure 4 checks the failure case and reuses the saved image panel from the original execution. Its error and adjacency plots are generated from the verified statistics.
 
-The build uses pdfLaTeX, BibTeX and packages including newtx, Source Sans Pro, microtype and booktabs. The archive already includes the figures and table bodies, so `make paper` also works without Python. Optional `make assets` uses Poppler's `pdftoppm` to regenerate the README previews from the distributed paper and figures. Different font and TeX versions can affect binary output and line breaks.
+The paper uses the IEEEtran conference class, 10-point type, US Letter paper and two columns. Install pdfLaTeX, BibTeX, IEEEtran (class and bibliography style), cite, balance, amsmath, amssymb, graphicx, booktabs, array, xcolor, microtype and hyperref. The [source](../report/report.tex) includes all eight numbered sections. Statistics are checked by section, independent of where a figure floats. The archive already includes the figures and table bodies, so `make paper` also works without Python. Optional `make assets` uses Poppler's `pdftoppm` to regenerate the README previews from the distributed paper and figures. Different font and TeX versions can affect binary output and line breaks.
 
 ## 3. Optional notebook tests
 

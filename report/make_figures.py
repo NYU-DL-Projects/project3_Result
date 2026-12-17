@@ -81,25 +81,28 @@ def design():
 
 def quantity():
     df=pd.read_csv(Q/"runs.csv")
-    fig,ax=plt.subplots(figsize=(6.5,2.51))
-    fig.subplots_adjust(left=.115,bottom=.205,right=.985,top=.96)
+    # A single IEEE column is about 3.5 inches wide.
+    fig,ax=plt.subplots(figsize=(3.7,2.2))
+    fig.subplots_adjust(left=.165,bottom=.235,right=.98,top=.956)
     accuracy_axis(ax)
+    ax.tick_params(labelsize=8.3)
+    ax.set_ylabel("Accuracy (%)", fontsize=8.7, labelpad=3)
     x=np.arange(7)
-    ax.set(xticks=x,xticklabels=["0","0.5","1","2","5","10","20"],xlim=(-.24,7.16))
-    ax.set_xlabel("Training images assigned an extra color (%)",labelpad=5)
+    ax.set(xticks=x,xticklabels=["0","0.5","1","2","5","10","20"],xlim=(-.27,7.46))
+    ax.set_xlabel("Counterexamples in training (%)", fontsize=8.7, labelpad=4)
     for field,col,m in [("shared_alt",BLUE,"s"),("probe",TEAL,"o")]:
         g=df.groupby("p")[field].agg(["mean","std"])
         ax.errorbar(x,g["mean"],yerr=g["std"],color=col,marker=m,ms=5.4,
                     elinewidth=.95,capsize=3,mec="white",mew=.75)
         ax.plot(x,g["mean"],ls="none",marker=m,color=col,ms=4.5)
     ax.plot(0,df[df.p==0].shared_alt.mean(),marker="s",mfc="white",mec=BLUE,mew=1.3,ms=5)
-    label(ax,1.72,98,"Single alternative",BLUE,10.3,weight="bold")
-    label(ax,3.7,12,"Held-out pairs",TEAL,10.3,weight="bold")
+    label(ax,2.64,70,"Single alternative",BLUE,9.4,weight="bold")
+    label(ax,4.45,9,"Held-out pairs",TEAL,9.4,weight="bold")
     last=df[df.p==20]
     hi,lo=last.shared_alt.mean(),last.probe.mean()
     ax.plot([6.24,6.35,6.35,6.24],[lo,lo,hi,hi],lw=1,color=GOLD)
-    label(ax,6.73,71,f"{hi-lo:.2f}",GOLD,10.5,weight="bold")
-    label(ax,6.73,63,"pp",GOLD,9.5)
+    label(ax,6.96,73,f"{hi-lo:.2f}",GOLD,8.9,weight="bold")
+    label(ax,6.96,63,"pp",GOLD,8.7)
     save(fig,"quantity")
 
 def diversity():

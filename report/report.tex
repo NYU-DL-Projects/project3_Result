@@ -1,229 +1,197 @@
-% Compile from this folder with latexmk -pdf report.tex
-% All rendered figures are included. Rebuilding them requires only saved outputs.
-\documentclass[11pt,letterpaper]{article}
-% Drop machine-specific metadata so identical inputs give identical PDFs with pdfLaTeX.
+% From the repository root run "make paper". The distributed PDF is ../report.pdf.
+\documentclass[10pt,conference,letterpaper]{IEEEtran}
 \pdfinfoomitdate=1
 \pdftrailerid{}
 \pdfsuppressptexinfo=15
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage[letterpaper,left=1in,right=1in,top=0.96in,bottom=0.93in,
-            headheight=22pt,headsep=12pt,footskip=30pt]{geometry}
-\usepackage{amsmath}
-\usepackage{newtxtext,newtxmath}
-\usepackage[scaled=.98]{sourcesanspro}
-\usepackage{microtype}
+\usepackage{cite}
+\usepackage{balance}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,array}
 \usepackage[table]{xcolor}
-\usepackage{graphicx,booktabs,array,caption,titlesec,fancyhdr}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage{hyperref}
-\definecolor{Ink}{HTML}{192F45}
-\definecolor{Body}{HTML}{19252F}
-\definecolor{Accent}{HTML}{006D65}
-\definecolor{Muted}{HTML}{465D70}
-\definecolor{Rule}{HTML}{B4C6D1}
-\hypersetup{colorlinks=true,linkcolor=Accent,citecolor=Accent,urlcolor=Accent,
- pdftitle={Learning Shape or Interpolating Color?},
- pdfsubject={Counterexample diversity and placement on Colored MNIST},
- pdfauthor={Hongda Wu and Jingyu He},pdfdisplaydoctitle=true}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Learning Shape or Interpolating Color? Counterexample Diversity and Placement on Colored MNIST},
+  pdfauthor={Hongda Wu and Jingyu He},
+  pdfsubject={NYU Deep Learning, Fall 2026, Project 3},pdfdisplaydoctitle=true}
 \urlstyle{same}
-% For a separate release, set these to its owner/repository and published commit or branch.
+\definecolor{Accent}{HTML}{006D65}
 \newcommand{\projectrepo}{NYU-DL-Projects/project3_Result}
-\newcommand{\artifactref}{main}
-\newcommand{\artifact}[2]{\href{https://github.com/\projectrepo/blob/\artifactref/#1}{#2}}
+\newcommand{\artifact}[2]{\href{https://github.com/\projectrepo/blob/main/#1}{#2}}
 \newcommand{\results}[2]{\artifact{result/#1}{#2}}
-\newcommand{\key}[1]{\textbf{\color{Ink}#1}}
-\newcommand{\lead}[1]{\textsf{\textbf{\color{Ink}#1}}}
-\newcommand{\sub}[1]{\subsection*{#1}}
-\setlength{\parskip}{5pt}
-\setlength{\parindent}{0pt}
-\setlength{\abovedisplayskip}{5pt}
-\setlength{\belowdisplayskip}{5pt}
-\setlength{\emergencystretch}{1.2em}
-\linespread{1.035}
-\setcounter{secnumdepth}{1}
-\titleformat{\section}{\color{Ink}\sffamily\bfseries\fontsize{19.5}{22.5}\selectfont}
-  {\textcolor{Accent}{\thesection}}{.56em}{}
-\titlespacing*{\section}{0pt}{0pt}{6pt}
-\titleformat{\subsection}{\color{Ink}\sffamily\bfseries\fontsize{13.5}{15.5}\selectfont}{}{0pt}{}
-\titlespacing*{\subsection}{0pt}{7pt}{1pt}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\sffamily\bfseries\fontsize{9}{11}\selectfont\color{Accent}NYU\quad\textcolor{Muted}{DEEP LEARNING\enspace /\enspace PROJECT 3}}
-\fancyhead[R]{\sffamily\fontsize{9.5}{11}\selectfont\color{Muted}Fall 2026\quad\textcolor{Rule}{|}\quad Hongda Wu \enspace\&\enspace Jingyu He}
-\fancyfoot[L]{\sffamily\fontsize{9.5}{11}\selectfont\color{Muted}Counterexample diversity and placement on Colored MNIST}
-\fancyfoot[R]{\sffamily\bfseries\color{Accent}\thepage\hspace{.55em}\textcolor{Muted}{/\hspace{.55em}8}}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height .55pt\hfill}}
-\renewcommand{\footrulewidth}{0pt}
-\DeclareCaptionFont{captext}{\sffamily\color{Muted}\fontsize{10}{11.7}\selectfont}
-\DeclareCaptionFont{caplabel}{\sffamily\bfseries\color{Accent}}
-\captionsetup{hypcap=false,font=captext,labelfont=caplabel,labelsep=period,
- justification=raggedright,singlelinecheck=false,skip=4pt}
-\captionsetup[table]{position=top}
-% Plain TeX input leaves the end of a table row adjacent to the booktabs rule.
+\newcommand{\key}[1]{\textbf{#1}}
+% Expand the generated row files directly inside the booktabs alignment.
 \makeatletter
 \newcommand{\tablerows}[1]{\@@input #1 }
 \makeatother
-\newcommand{\tabstyle}{\sffamily\fontsize{10.6}{12.7}\selectfont\color{Ink}%
-  \renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{5pt}\arrayrulecolor{Rule}}
-\newcommand{\plot}[3]{\par\begingroup\vspace{4pt}\setlength{\parskip}{0pt}%
-  \includegraphics[width=\linewidth]{figures/#1.pdf}\par
-  \captionof{figure}{#2}\label{#3}\endgroup\par}
-\renewcommand{\bibfont}{\fontsize{9.8}{11.5}\selectfont}
-\setlength{\bibsep}{3pt}
-\renewcommand{\bibsection}{\sub{References}}
-\newcommand{\nextpage}{\clearpage\fontsize{10.65}{12.55}\selectfont}
-\raggedbottom
+\newcommand{\tabstyle}{\centering\footnotesize\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{2pt}}
+\hyphenation{counter-examples hand-writing classi-fier}
+
 \begin{document}
-\color{Body}
-\begin{flushleft}
-{\sffamily\bfseries\color{Ink}\fontsize{26}{29}\selectfont Learning Shape or Interpolating Color?\par}
-\vspace{1pt}
-{\sffamily\color{Accent}\fontsize{15}{17}\selectfont Counterexample diversity and placement on Colored MNIST\par}
-\vspace{5pt}
-{\sffamily\large\bfseries Hongda Wu\hspace{1.6em}Jingyu He}\hfill
-{\sffamily\small\href{https://github.com/\projectrepo}{github.com/NYU-DL-Projects/project3\_Result}}
-\end{flushleft}
-\vspace{-3pt}
-\noindent\begin{minipage}{\linewidth}
-\color{Accent}\hrule height 1.1pt
-\vspace{6pt}
-\color{Body}\noindent\textsf{\textbf{\color{Accent}Abstract}}\quad
-When color predicts a digit correctly 95\% of the time during training, how should we distribute the remaining 5\% of examples? We assigned the same 2,400 exceptions to one, three or six extra colors per digit. On unseen digit--color pairs in the official MNIST test set, accuracy rose from \key{31.59\% to 70.40\%} between the two endpoints. All ten paired seeds improved, with a mean gain of 38.81 percentage points (95\% CI 36.03--41.59). Yet at six extra colors, only 43.21\% of images were recognized correctly in all ten colors. In exploratory validation, moving one training color closer to a held-out hue improved recognition. The diversity gain also extended to ten new hues, where mean accuracy rose from 43.61\% to 81.70\%.
-\vspace{7pt}\par\color{Rule}\hrule height .5pt
-\end{minipage}
+\title{Learning Shape or Interpolating Color?\\Counterexample Diversity and Placement\\on Colored MNIST}
+\author{\IEEEauthorblockN{Hongda Wu and Jingyu He}
+\IEEEauthorblockA{\textit{New York University}, New York, NY, USA\\
+Deep Learning, Fall 2026, Project 3\\
+\small\url{https://github.com/NYU-DL-Projects/project3_Result.git}}}
+\maketitle
 
-\section{When is a counterexample useful?}
-Consider a handwritten zero that a classifier reads correctly in purple, red and seven other colors. Change the strokes to yellow-green and the prediction becomes a nine. The pixels describing the loop have not moved. This is an actual test failure (Figure~\ref{fig:errors}). It raises a practical question for anyone collecting data to break a shortcut. If the next example is another zero, which color should it be?
+\begin{abstract}
+When color predicts the correct digit on 95\% of the training images, how should we distribute the remaining 5\%? We assigned the same 2,400 counterexamples to one, three or six extra colors per digit. On unseen digit--color pairs in the official MNIST test set, accuracy rose from 31.59\% to 70.40\% between the two endpoints. All ten paired seeds improved, with a mean gain of 38.81 percentage points (95\% confidence interval 36.03--41.59). Yet at six extra colors, only 43.21\% of test images were recognized correctly in all ten colors. In exploratory validation, moving one training color closer to a held-out hue improved recognition. Spreading distant examples had little measurable effect when nearby examples stayed fixed. The diversity gain extended to ten new hues, where mean accuracy rose from 43.61\% to 81.70\%. Together these findings show why average accuracy alone can overstate how consistently a classifier recognizes the same shape.
+\end{abstract}
 
-We study this question by coloring the foreground of MNIST digits~\cite{lecun}. A \emph{counterexample} is an image whose color departs from the dominant color for its digit. Its label is always correct. We expected more counterexamples to help on the colors they introduce. Our stronger hypothesis was that distributing a fixed set across several colors would improve recognition even on combinations withheld from training. We also asked whether the gain depended on the distance from each probe color to the closest training hue.
+\begin{IEEEkeywords}
+shortcut learning, spurious correlations, compositional generalization, Colored MNIST
+\end{IEEEkeywords}
 
-\sub{What earlier work leaves open}
-Nam et al.~\cite{nam} showed that a strong digit--color association can depress accuracy when the association disappears. Lee et al.~\cite{lee} distinguished diversity in the pool of conflicting images from how often those images are sampled. Uselis et al.~\cite{uselis} varied the coverage of concept combinations. On their Colored MNIST task with 60,000 samples, increasing coverage from four to eight colors per digit raised ResNet-50 accuracy on unseen combinations from 66.0\% to 95.1\%.
+\section{Introduction}
+Consider a handwritten zero that a classifier reads correctly in purple, red and seven other colors. Change the strokes to yellow-green and the prediction becomes a nine. The pixels describing the loop have not moved. This test failure (Fig.~\ref{fig:errors}) raises a practical question for anyone collecting data to break a shortcut. If the next example is another zero, which color should it be?
 
-We hold the exception images, color-only top-1 accuracy and evaluation pairs fixed. A predictor using only color still gets the same fraction of labels right, but its uncertainty about the remaining labels grows. We quantify this distinction, then test whether moving examples closer to an unseen color changes performance even when the color-only loss stays fixed.
+We study this question by coloring the foreground of MNIST digits~\cite{lecun}. A \emph{counterexample} is an image whose color departs from the dominant color for its digit. Its label is always correct. We expected more counterexamples to help on the colors they introduce. Our stronger hypothesis was that distributing a fixed set across several colors would improve recognition even on combinations withheld from training. We also asked whether the gain depended on the distance from each held-out color to the closest training hue.
 
-\sub{Individual contributions}
-\lead{Hongda Wu} built the experiment pipeline, ran the baseline, quantity and diversity studies, and performed the official evaluation.
-\lead{Jingyu He} proposed the topic, ran the weighting, reward, routing and architecture studies, and led the validation review, error analysis and placement experiment.
+\subsection{Related Work}
+Nam et al.~\cite{nam} showed that a strong digit--color association can depress accuracy when the association disappears. Lee et al.~\cite{lee} distinguished diversity in the pool of conflicting images from how often those images are sampled. Uselis et al.~\cite{uselis} varied coverage of concept combinations. On their Colored MNIST task with 60,000 samples, increasing coverage from four to eight colors per digit raised ResNet-50 accuracy on unseen combinations from 66.0\% to 95.1\%.
 
-\nextpage
-\section{Experimental design}
-\sub{Data and color assignment}
+We hold the exception images, color-only top-1 accuracy and evaluation pairs fixed. A predictor using only color still gets the same fraction of labels right, but its uncertainty about the remaining labels grows. We quantify this distinction, then test whether moving examples closer to a held-out color changes accuracy even when the color-only loss stays fixed.
+
+\section{Experimental Design}
+\subsection{Data and Color Assignment}
 From the Keras MNIST training partition~\cite{keras}, we sampled 4,800 training and 400 validation images per digit without replacement (seed 181). We left 8,000 unused for balance. The official test contains 10,000 separate images.
 
-For digit \(d\), offset \(j\) selects palette entry \((d+j)\bmod 10\). We multiplied each normalized \(28\times28\) image by one RGB vector. The ten vectors lie on a circle with equal sum and norm. We permuted their order by seed, so consecutive indices need not be similar hues.
+For digit \(d\), offset \(j\) selects palette entry \((d+j)\bmod 10\). We multiplied each normalized \(28\times28\) image by one RGB vector. The ten vectors lie on a circle with equal sum and norm. For hue index \(i\) and channel \(c\in\{0,1,2\}\), the intensity multiplier is
+\begin{equation}
+ v_{ic}=0.5+0.46\cos\!\left[2\pi\left(i/10+c/3\right)\right].
+\end{equation}
+We permuted hue indices by seed, so consecutive palette entries need not be similar. Fig.~\ref{fig:design} shows the assignments for one digit.
 
-\plot{design}{\textbf{Training counts for digit 0 at 5\%, seed 0.} Each row reallocates 240 exceptions. Dashes mark unused alternatives. Every row reserves the same three probe colors. Other digits shift these assignments cyclically.}{fig:design}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.95\textwidth]{figures/design.pdf}
+\caption{Training counts for digit 0 at 5\% exceptions, seed 0. Each row reallocates the same 240 exceptions. Dashes mark unused alternatives. All three conditions reserve the same three probe colors. Other digits shift these assignments cyclically.}
+\label{fig:design}
+\end{figure*}
 
-\sub{Holding color-only classification accuracy fixed}
+\subsection{Holding Color-Only Accuracy Fixed}
 We randomly ranked each digit's images once per seed. At exception fraction \(p\), the first \(4{,}800p\) received offsets \(1,\ldots,K\) in rotation. The rest kept offset 0. Higher rates retain earlier exceptions. Across \(K\) we shared ranks, palette, initialization and batch order.
 
 At 5\%, each color occurs on 4,560 images of its dominant digit and 240 images split equally among \(K\) others. Predicting the dominant digit gives 95\% accuracy for every \(K\). A predictor using only color \(C\) minimizes cross-entropy by assigning probability \(1-p\) to that digit and \(p/K\) to each alternative. Its minimum training loss for label \(Y\) is
-\[
-  H(Y\mid C)=-(1-p)\ln(1-p)-p\ln(p/K).
-\]
-For \(K=1,3,6\), this gives \key{0.199, 0.253 and 0.288 nats} per image. The same top-1 accuracy can therefore conceal a 45\% rise in the loss of the best color-only predictor.
+\begin{equation}
+ H(Y\mid C)=-(1-p)\ln(1-p)-p\ln(p/K).
+\end{equation}
+For \(K=1,3,6\), this gives 0.199, 0.253 and 0.288 nats per image. The same top-1 accuracy can therefore conceal a 45\% rise in the loss of the best color-only predictor.
 
-\sub{Model and optimization}
-We trained PRKAN attention~\cite{prkan} from scratch on RGB inputs (\(2{,}352\rightarrow64\rightarrow10\), 156,092 parameters). Each layer uses eight Gaussian basis functions per scalar, feature attention, LayerNorm, SiLU and a linear map. We used cross-entropy (CE) and AdamW~\cite{adamw} with learning rate \(10^{-3}\), decay \(10^{-4}\) and batch size 256 for 20 epochs of 188 updates. Training colors stayed fixed.
+\subsection{Model and Optimization}
+We trained PRKAN attention~\cite{prkan} from scratch on RGB inputs (\(2{,}352\rightarrow64\rightarrow10\), 156,092 parameters). Each layer uses eight Gaussian basis functions per scalar, feature attention, LayerNorm, SiLU and a linear map. We used cross-entropy (CE) and AdamW~\cite{adamw} with learning rate \(10^{-3}\), weight decay \(10^{-4}\) and batch size 256 for 20 epochs of 188 updates. Training colors stayed fixed.
 
-\sub{Evaluation and checkpoint selection}
-Probe accuracy averages the 30 digit--offset accuracies at offsets 7--9 with equal cell weights. The flip rate similarly averages disagreement with the same image at offset 0. All-ten success counts images classified correctly in every color.
+\subsection{Evaluation and Checkpoint Selection}
+Probe accuracy averages the 30 digit--offset accuracies at offsets 7--9 with equal cell weights. The flip rate similarly averages disagreement with the same image at offset 0. All-ten success counts images classified correctly in every color. Test digit counts vary, so averaging by cell and averaging by image answer different questions.
 
-On December 16, 2026, we scored \results{08_evaluation/full/test/manifest.json}{102 models} from 01--04 once on a Colab NVIDIA L4. The \results{08_evaluation/full/core_release.json}{release record} fixes epoch 20, model IDs and comparisons at \texttt{4ece9c1}. All extensions use validation only.
-\nextpage
-\section{More examples of one alternative color}
+On December 16, 2026, we scored \results{08_evaluation/full/test/manifest.json}{102 models} from studies 01--04 once on a Colab NVIDIA L4. The \results{08_evaluation/full/core_release.json}{release record} fixes epoch 20, model IDs and comparisons at revision \texttt{4ece9c1}. We evaluated the remaining studies on validation only.
+
+\section{Baselines and Counterexample Quantity}
 We first measured reliance on color. We then increased the number of exceptions while giving each digit one alternative. Both experiments use seeds 0--2, the same 48,000 training images and the same training budget.
 
-\sub{A high aligned score can hide a shortcut}
-We compared perfect alignment, a 99\%-aligned condition that spreads exceptions across all nine alternatives, and an independent condition with equal counts for all ten colors per digit. The latter two saw every pair. We therefore compare accuracy averaged over all 100 digit--color cells.
+\subsection{A High Aligned Score Can Hide a Shortcut}
+Table~\ref{tab:base} compares perfect alignment, a 99\%-aligned condition that spreads exceptions across all nine alternatives, and an independent condition with equal counts for all ten colors per digit. The latter two saw every pair. We therefore compare accuracy averaged over all 100 digit--color cells.
 
-\begingroup\par\vspace{5pt}
-\captionof{table}{\textbf{Baseline results across three seeds.} Aligned accuracy uses each digit's dominant color. The final column requires all ten predictions for a test image to be correct. Values are means in percent.}\label{tab:base}
+\begin{table}[!t]
+\caption{Baseline Accuracy (\%) Averaged Over Three Seeds}
+\label{tab:base}
 \tabstyle
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrr@{}}
 \toprule
-&\multicolumn{2}{c}{\textbf{Validation}}&\multicolumn{3}{c}{\textbf{Official test}}\\
+&\multicolumn{2}{c}{Validation}&\multicolumn{3}{c}{Official test}\\
 \cmidrule(lr){2-3}\cmidrule(l){4-6}
 Training colors & Aligned & All colors & Aligned & All colors & All ten \\
 \midrule
 \tablerows{tables/01_baselines.tex}%
 \bottomrule
-\end{tabular*}\par
-\endgroup
+\end{tabular*}
+\end{table}
 
-Perfect alignment yielded 99.95\% on aligned test images, yet only 22.20\% across colors. Relative to 99\% alignment, independence improved all-color accuracy by \key{34.64 percentage points} (pp), with paired SD 5.98. This reproduces the direction reported by Nam et al.~\cite{nam}, who found 50.34\% versus 96.41\% in their setting. Our different model, palette, split and scoring rule limit a direct numerical comparison.
+Perfect alignment yielded 99.95\% on aligned test images, yet only 22.20\% across colors. Relative to 99\% alignment, independence improved all-color accuracy by 34.64 percentage points (pp), with paired standard deviation (SD) 5.98. This reproduces the direction reported by Nam et al.~\cite{nam}, who found 50.34\% versus 96.41\% in their setting. Our different model, palette, split and scoring rule limit a direct numerical comparison.
 
-\sub{A familiar exception becomes easy}
-We swept the exception rate from 0 to 20\%, assigning all exceptions to offset 1. At 1\%, this concentrates the examples spread across nine alternatives in Table~\ref{tab:base}.
+\subsection{Recognizing a Familiar Alternative}
+We swept the exception rate from 0 to 20\%, assigning all exceptions to offset 1 (Fig.~\ref{fig:quantity}). At 1\%, this concentrates the examples spread across nine alternatives in Table~\ref{tab:base}.
 
-\plot{quantity}{\textbf{Quantity sweep on the official test.} Points are means and bars show one sample SD over three seeds. The hollow square marks offset 1 before training includes it. Horizontal positions index the seven tested rates.}{fig:quantity}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/quantity.pdf}
+\caption{Quantity sweep on the official test. Points are means and bars show one sample SD over three seeds. The hollow square marks offset 1 before training includes it. The seven rates are equally spaced by condition.}
+\label{fig:quantity}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.95\textwidth]{figures/diversity.pdf}
+\caption{Redistributing counterexamples. (a) Mean test accuracy at six positive rates. Shading marks the ten-seed comparison. (b) Each dot is one paired \(K=6\) minus \(K=1\) difference at 5\%. The band is the 95\% confidence interval for the mean.}
+\label{fig:diversity}
+\end{figure*}
 
 At 9,600 exceptions the familiar color scored 98.37\% and the probe 38.25\%. With only 480 exceptions spread over six colors, probe accuracy reached 41.66\%. On the same three seeds, this beat 5\% with one alternative by 9.25 pp (95\% CI 2.26 to 16.24). Against 10\% with one alternative, the gain of 6.38 pp was uncertain (CI \(-2.78\) to 15.54). Both contrasts change two factors.
 
-\nextpage
-\section{Diversity at a fixed training budget}
-Our sole confirmatory comparison was \(K=6\) versus \(K=1\) at 5\%. Variation in the initial validation runs motivated extending all three 5\% conditions to seeds 0--9 before the diversity sweep. Other rates use seeds 0--2.
+\section{Diversity at a Fixed Training Budget}
+Our sole confirmatory comparison was \(K=6\) versus \(K=1\) at 5\%. Variation in the initial validation runs motivated extending all three 5\% conditions to seeds 0--9 before the diversity sweep. Other rates use seeds 0--2. Table~\ref{tab:main} reports the ten-seed results. The worst score is each model's minimum over the 30 probe cells, averaged across seeds.
 
-\begingroup\par\vspace{5pt}
-\captionof{table}{\textbf{Official test at 5\% exceptions, ten seeds.} Entries are percentages. Probe accuracy includes the sample SD across seeds. Worst is each model's minimum over the 30 probe cells, averaged across seeds. The last column requires success in every color.}\label{tab:main}
+\begin{table}[!t]
+\caption{Official Test Accuracy and Flip Rate (\%) at 5\% Exceptions}
+\label{tab:main}
 \tabstyle
 \begin{tabular*}{\linewidth}{@{}c@{\extracolsep{\fill}}rrrrrr@{}}
 \toprule
-\(K\) & Probe \(\pm\) SD & Aligned & Worst & All colors & Flip rate & All ten \\
+\(K\) & Probe \(\pm\) SD & Aligned & Worst & All colors & Flip & All ten \\
 \midrule
 \tablerows{tables/02_diversity.tex}%
 \bottomrule
-\end{tabular*}\par
-\endgroup
+\end{tabular*}
+\end{table}
 
-\sub{All ten paired seeds improved}
-We subtracted the \(K=1\) score from the \(K=6\) score within each seed before rounding. The \results{03_diversity/full/test/primary_pairs.csv}{ten gains} ranged from 33.29 to 44.22 pp and averaged \key{38.81 pp} (SD 3.88). For gains \(\Delta_s\), the 95\% paired Student \(t\) interval \(\bar\Delta \pm t_{0.975,9}s_{\Delta}/\sqrt{10}\) was \key{36.03 to 41.59 pp}. The validation gain was 38.58 pp (95\% CI 35.88--41.28). The interval captures seed variation on fixed test images. Recolorings are dependent.
+\subsection{All Ten Paired Seeds Improved}
+We subtracted the \(K=1\) score from the \(K=6\) score within each seed before rounding (Fig.~\ref{fig:diversity}). The \results{03_diversity/full/test/primary_pairs.csv}{ten gains} ranged from 33.29 to 44.22 pp and averaged 38.81 pp (SD 3.88). For gains \(\Delta_s\), the 95\% paired Student \(t\) interval \(\bar\Delta \pm t_{0.975,9}s_{\Delta}/\sqrt{10}\) was 36.03 to 41.59 pp. The validation gain was 38.58 pp (95\% CI 35.88--41.28). The interval captures seed variation on fixed test images. Recolorings are dependent.
 
-\plot{diversity}{\textbf{Redistributing the exceptions.} (a) Test means at the six positive rates, equally spaced by condition. The shaded column marks the ten-seed comparison. (b) Each dot is one paired \(K=6\) minus \(K=1\) difference at 5\%. The band is the 95\% interval for the mean.}{fig:diversity}
+\subsection{Four Times the Examples or Six Times the Colors?}
+Using \results{02_quantity/full/validation/runs.csv}{quantity} and \results{03_diversity/full/validation/runs.csv}{diversity} runs for seeds 0--2, we started from 2,400 exceptions in one alternative color per digit (32.69\% validation probe accuracy). Quadrupling the count to 9,600 raised accuracy to 38.01\% (\(+5.32\) pp). Redistributing the original 2,400 over six alternatives raised it to 68.43\% (\(+35.74\) pp). The diverse condition won in all three pairs by 35.53, 28.06 and 27.68 pp, averaging 30.4 pp with one quarter as many exceptions. This post hoc comparison uses the same 48,000 training images throughout.
 
-\sub{Four times the examples or six times the colors?}
-\lead{Exploratory validation comparison.} Using \results{02_quantity/full/validation/runs.csv}{quantity} and \results{03_diversity/full/validation/runs.csv}{diversity} runs for seeds 0--2, we started from 2,400 exceptions in one alternative color per digit (32.69\% probe accuracy). Quadrupling the count to 9,600 raised accuracy to 38.01\% (\(+5.32\) pp). Redistributing the original 2,400 over six alternatives raised it to 68.43\% (\(+35.74\) pp). The diverse condition won in all three pairs by 35.53, 28.06 and 27.68 pp, averaging \key{30.4 pp} with one quarter as many exceptions. This post hoc comparison uses the same 48,000 training images throughout.
+On test, aligned accuracy fell only 0.26 pp from one to six extra colors, yet 29.34\% of probe predictions still changed after recoloring. We next examine which colors caused errors.
 
-\lead{Residual sensitivity on test.} Aligned accuracy fell only 0.26 pp from one to six extra colors, yet 29.34\% of probe predictions still changed after recoloring. We next examine which colors caused errors.
-\nextpage
-\section{What still goes wrong after recoloring?}
+\section{Failure Analysis}
 The \emph{owner} of a displayed color is the digit that usually appears in it. On held-out pairs the owner always differs from the true digit. Each prediction is either correct, an owner error, or an error involving a third digit.
 
-\begingroup\par\vspace{5pt}\setlength{\parskip}{0pt}
+\begin{figure*}[!t]
+\centering
+\begin{minipage}{.95\textwidth}
+\centering
 \newcommand{\predzero}[1]{\makebox[.1\linewidth]{\textcolor{Accent}{\small\(+#1\to 0\)}}}
 \noindent\predzero{0}\predzero{1}\predzero{2}\predzero{3}\predzero{4}\predzero{5}\predzero{6}\predzero{7}\predzero{8}\makebox[.1\linewidth]{\textcolor{red!60!black}{\small\(+9\to 9\)}}\par
 \includegraphics[width=\linewidth,trim=13bp 367bp 0 32bp,clip]{figures/failure_examples.png}\par
 \vspace{7pt}
 \includegraphics[width=\linewidth]{figures/errors.pdf}\par
-\captionof{figure}{\textbf{One test failure and the distribution of errors.} Top, color offset and prediction for one zero. (a) Mean probe outcomes at 5\%. (b) Gains from \(K=1\) to 6 by the number of seen neighbors before and after. The six groups contain 4, 89, 71, 43, 89 and 4 cells.}\label{fig:errors}
-\endgroup
+\end{minipage}
+\caption{One test failure and the distribution of errors. The top row gives the color offset and prediction for one zero. (a) Mean probe outcomes at 5\%. (b) Gains from \(K=1\) to 6 by the number of seen neighbors before and after. The six groups contain 4, 89, 71, 43, 89 and 4 cells.}\label{fig:errors}
+\end{figure*}
 
-\sub{About half of the remaining mistakes match the color}
-For \(K=6\) and seed 0, we selected the first test zero that was correct at offset 0 and wrong on a probe (index 13). At offset 9, the model predicts the owner, 9 (Figure~\ref{fig:errors}). We used all test predictions to estimate error rates.
+\subsection{Errors That Follow the Color}
+For \(K=6\) and seed 0, we selected the first test zero that was correct at offset 0 and wrong on a probe (index 13). At offset 9, the model predicts the owner, 9 (Fig.~\ref{fig:errors}). We used all test predictions to estimate error rates.
 
 Owner errors fell from 35.09\% to 14.32\% of probe views between one and six extra colors. Other errors fell from 33.32\% to 15.29\%. The owner share of errors, calculated per seed then averaged, barely changed (51.25\% to 49.17\%). An owner prediction is consistent with a color shortcut, though shape confusion can yield the same answer.
 
-\sub{Gains depend on where the extra colors land}
+\subsection{Gains by Color Proximity}
 A neighbor is one of the two closest distinct colors in RGB space. It counts as seen if the digit appeared in that color, including its dominant color. Of 300 cells across ten seeds, 136, 220 and 296 had a seen neighbor at \(K=1,3,6\), respectively.
 
 The gain averaged \key{56.21 pp} for the 164 initially nonadjacent cells and \key{18.80 pp} for the 136 initially adjacent cells. Cells gaining both neighbors improved by 68.87 pp. We averaged cells within seed, then weighted contributing seeds equally. These groups share handwriting and palettes, so comparisons are descriptive.
 
-\sub{The nearest neighbor is only part of the explanation}
+\subsection{When the Nearest Neighbor Stays Fixed}
 In 18 cells across nine seeds, the dominant color remained the sole seen neighbor. Its 4,560 examples stayed fixed, yet accuracy rose 25.02 pp. In 25 other cells the same single alternative remained adjacent and accuracy rose 15.21 pp. Could changes just beyond the nearest colors explain these gains?
 
-\nextpage
-\section{Does the placement of exceptions matter?}
-\lead{Exploratory experiment on validation only.}
+\section{Placement of Counterexamples}
+This exploratory experiment uses validation only.
 Increasing coverage reduces examples per alternative and often puts training hues closer to a probe. If the examples near one probe stay identical, does distributing the distant examples more widely still help?
 
-\sub{Holding the local training images fixed}
-We ordered hues on a ring, rotating it by seed and reversing it on alternate seeds. Offset 8 lies at the center of the unseen arc (7--9). All four arms used the same 240 exceptions per digit, 4,560 aligned images per digit and 20-epoch recipe. We evaluated all 40 models (seeds 10--19) on validation.
+\subsection{Holding Local Training Images Fixed}
+As shown in Fig.~\ref{fig:placement}, we ordered hues on a ring, rotating it by seed and reversing it on alternate seeds. Offset 8 lies at the center of the unseen arc (7--9). All four arms used the same 240 exceptions per digit, 4,560 aligned images per digit and 20-epoch recipe. Table~\ref{tab:ring} reports the validation results for all 40 models (seeds 10--19).
 
-\begingroup\par\vspace{5pt}
-\captionof{table}{\textbf{Placement design and validation means.} Counts specify how the 240 exceptions per digit were assigned. The final three columns report accuracy (\%) at each unseen offset.}\label{tab:ring}
-\tabstyle
+\begin{table}[!b]
+\caption{Exception Counts per Digit and Validation Accuracy (\%) on the Held-Out Arc}
+\label{tab:ring}
+\tabstyle\setlength{\tabcolsep}{1.5pt}
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrrrrrr@{}}
 \toprule
 &\multicolumn{6}{c}{\textbf{Training images per offset}}&\multicolumn{3}{c}{\textbf{Held-out accuracy}}\\
@@ -233,87 +201,112 @@ Arm & +1 & +2 & +3 & +4 & +5 & +6 & +7 & \textbf{+8} & +9 \\
 \tablerows{tables/03_placement.tex}%
 \bottomrule
 \end{tabular*}\par
-\endgroup
+\end{table}
 
 Between arms C and D, each training image within three ring steps of the center kept its original color (offsets 0, 1, 5 and 6). The remaining 120 exceptions were concentrated at offset 3 in C and distributed equally over offsets 2, 3 and 4 in D. Arms A and B moved a single alternative. Both preserved 95\% color-only accuracy and \(H(Y\mid C)=0.199\) nats.
 
-\plot{placement}{\textbf{Location and coverage on an ordered ring.} (a) Seed 10 for digit 0. Offset 6 borders the held-out arc, while 0 borders its opposite end. (b) Means and paired 95\% Student \(t\) intervals over ten seeds. The vertical line indicates no change.}{fig:placement}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.95\textwidth]{figures/placement.pdf}
+\caption{Location and coverage on an ordered ring. (a) Seed 10 for digit 0. Offset 6 borders the held-out arc and offset 0 borders its opposite end. (b) Means and paired 95\% Student \(t\) intervals over ten seeds. The vertical line indicates no change.}
+\label{fig:placement}
+\end{figure*}
 
-\lead{Distant diversity.} D increased \(H(Y\mid C)\) from 0.261 to 0.288 nats relative to C. At the center, D minus C averaged \key{+0.68 pp} (SD 3.04, 95\% CI \(-1.49\) to 2.86). Five seeds improved and five declined. The interval allows a modest effect in either direction.
+\subsection{Spreading Distant Exceptions}
+D increased \(H(Y\mid C)\) from 0.261 to 0.288 nats relative to C. At the center, D minus C averaged \key{+0.68 pp} (SD 3.04, 95\% CI \(-1.49\) to 2.86). Five seeds improved and five declined. The interval allows a modest effect in either direction.
 
-\lead{Moving one color.} B minus A raised center accuracy by 17.28 pp (CI 11.52 to 23.04). At offset 7, beside the new training color, the increase was 57.84 pp (CI 53.22 to 62.46). Thus placement matters even at fixed color-only loss. Different palettes and seeds limit comparison with the main study.
+\subsection{Moving One Color}
+B minus A raised center accuracy by 17.28 pp (CI 11.52 to 23.04). At offset 7, beside the new training color, the increase was 57.84 pp (CI 53.22 to 62.46). Thus placement matters even at fixed color-only loss. Different palettes and seeds limit comparison with the main study.
 
-\nextpage
-\section{Changing the objective and the model}
-\sub{Can extra loss weight make up for scarce examples?}
+\section{Training Objectives and Architectures}
+\subsection{Weighting Rare Examples}
 We assigned half of the CE weight to each group. At exception fraction \(p\), weights were \(0.5/p\) for exceptions and \(0.5/(1-p)\) for aligned images. The generator supplied exact group labels. Weighted and ordinary CE shared images, initialization, order and update count (seeds 0--2).
 
-\par
-\noindent\begin{minipage}[t]{.474\linewidth}
-\vspace{0pt}
-\captionof{table}{\textbf{Test probe accuracy (\%).} Gains in pp use unrounded paired scores.}\label{tab:weight}
+\begin{table}[!b]
+\caption{Test Probe Accuracy (\%) and Paired Gains (pp)}
+\label{tab:weight}
 \tabstyle
-\begin{tabular*}{\linewidth}{@{}cc@{\extracolsep{\fill}}rrr@{}}
+\begin{tabular*}{\linewidth}{@{}c@{\extracolsep{\fill}}crrr@{}}
 \toprule
 \(p\) & \(K\) & CE & Weighted & Gain \\
 \midrule
 \tablerows{tables/04_weighting.tex}%
 \bottomrule
 \end{tabular*}
-\end{minipage}\hfill
-\begin{minipage}[t]{.49\linewidth}
-\vspace{0pt}
-\includegraphics[width=\linewidth]{figures/learning.pdf}
-\captionof{figure}{\textbf{Validation probe accuracy.} Five checkpoints at 5\% and \(K=6\).}\label{fig:learn}
-\end{minipage}\par
-\vspace{2pt}
-\lead{Official test.} Weighting improved probe accuracy in all 18 pairs. Mean aligned accuracy fell by 0.09--0.54 pp across settings. At 5\% and \(K=6\), the gain was 12.49 pp, with a wide three-seed 95\% interval (\(-5.76\) to 30.75). Subtracting the \(K=1\) weighting gain within seed gave a difference of 6.86 pp (CI \(-12.81\) to 26.53). The interaction is uncertain. Mean gains peaked at \(K=3\).
+\end{table}
 
-\lead{Validation dynamics.} From epoch 5 to 20 in Figure~\ref{fig:learn}, weighted probe accuracy fell from 85.38\% to 80.91\% while CE rose from 66.00\% to 68.43\%. The advantage shrank in all 18 pairs. We retained epoch 20 for every test comparison.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=.94\linewidth]{figures/learning.pdf}
+\caption{Mean validation probe accuracy across three seeds at five checkpoints, with 5\% exceptions and \(K=6\). Both losses used the same training budget.}
+\label{fig:learn}
+\end{figure}
 
-\sub{The diversity effect across architectures}
-\begingroup
-\captionof{table}{\textbf{Validation only.} Probe accuracy (\%) and paired gains at 5\%, epoch 20. All models used the same three seeds and recipe. Gains use unrounded scores.}\label{tab:arch}
+On the official test (Table~\ref{tab:weight}), weighting improved probe accuracy in all 18 pairs. Mean aligned accuracy fell by 0.09--0.54 pp across settings. At 5\% and \(K=6\), the gain was 12.49 pp, with a wide three-seed 95\% interval (\(-5.76\) to 30.75). Subtracting the \(K=1\) weighting gain within seed gave a difference of 6.86 pp (CI \(-12.81\) to 26.53). The interaction is uncertain. Mean gains peaked at \(K=3\).
+
+From epoch 5 to 20 in Fig.~\ref{fig:learn}, weighted probe accuracy fell from 85.38\% to 80.91\% while CE rose from 66.00\% to 68.43\%. The advantage shrank in all 18 pairs. We retained epoch 20 for every test comparison.
+
+\subsection{The Diversity Effect Across Architectures}
+We compared four models matched to within 10\% of PRKAN's parameter count. Table~\ref{tab:arch} uses the same three seeds, 5\% exception rate and 20-epoch recipe. Paired gains use unrounded scores.
+
+\begin{table}[!t]
+\caption{Validation Probe Accuracy (\%) by Architecture}
+\label{tab:arch}
 \tabstyle
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrr@{}}
 \toprule
-Model & Parameters & \(K=1\) & \(K=3\) & \(K=6\) & Gain, 6 vs.~1 (pp) \\
+Model & Parameters & \(K=1\) & \(K=3\) & \(K=6\) & Gain (pp) \\
 \midrule
 \tablerows{tables/05_architecture.tex}%
 \bottomrule
 \end{tabular*}\par
-\endgroup
+\end{table}
 
-All four models improved. The CNN with two convolutional layers scored highest under this recipe. Architecture-specific tuning could change the ordering.
+All four models improved from \(K=1\) to \(K=6\). The CNN with two convolutional layers scored highest under this recipe. Architecture-specific tuning could change the ordering.
 
-\sub{Why reward-based updates added little on validation}
-After six CE epochs we compared six more epochs of CE with a one-step adaptation of group relative policy optimization (GRPO)~\cite{grpo}. Across settings, the mean share of groups where all eight guesses earned identical rewards was 95--99\%. These groups gave zero relative advantage. The largest mean gain over matched CE was 1.09 pp with weighting. A top-two probability gap threshold of 0.10 routed only 23--83 of 48,000 images to GRPO, too few to distinguish it reliably from random routing.
+\subsection{Why Reward-Based Updates Added Little}
+After six CE epochs we compared six more epochs of CE with a one-step adaptation of group relative policy optimization (GRPO)~\cite{grpo}. Each policy sampled eight digit labels per image and earned one point for a correct guess. We standardized rewards within each group. We used a learning rate of 0.0003, a clipping threshold of 0.2 and a Kullback--Leibler penalty of 0.01 against the frozen warm-up model. Across settings, the mean share of groups where all eight guesses earned identical rewards was 95--99\%. These groups gave zero relative advantage. The largest mean gain over matched CE was 1.09 pp with weighting. In a separate validation comparison, a top-two probability gap threshold of 0.10 routed only 23--83 of 48,000 images to GRPO, too few to distinguish it reliably from random routing.
 
-\nextpage
-\section{Discussion and conclusion}
-\sub{Does the gain transfer to colors absent from training?}
-\lead{Post hoc validation only.} We reused all 30 PRKAN CE models at 5\% and matched all 1.2 million archived predictions on 4,000 images. Rotating the palette by \(18^\circ\) placed each new hue halfway between two original hues. We also rendered each digit in two grays, matching either the channel sum or the RGB norm.
+\section{Discussion and Conclusion}
+\subsection{Transfer to Colors Absent From Training}
+After the official test, we conducted a separate validation-only experiment. We reused all 30 PRKAN CE models at 5\% and matched all 1.2 million archived predictions on 4,000 images. Rotating the palette by \(18^\circ\) placed each new hue halfway between two original hues. We also rendered each digit in two grays, matching either the channel sum or the RGB norm.
 
-\begingroup\par\vspace{3pt}
-\captionof{table}{\textbf{Validation accuracy (\%), ten seeds.} Each color mean covers all ten hues in its palette. The fourth column requires ten correct midpoint predictions per image. Each gray uses one view.}\label{tab:hues}
+Table~\ref{tab:hues} averages each palette over all ten colors. The fourth column requires ten correct midpoint predictions per image. Each gray column uses one view.
+
+\begin{table}[!t]
+\caption{Post Hoc Validation Accuracy (\%) Across Ten Seeds}
+\label{tab:hues}
 \tabstyle
 \begin{tabular*}{\linewidth}{@{}c@{\extracolsep{\fill}}rrrrr@{}}
 \toprule
-\(K\) & Original mean & Midpoint mean & All midpoints & Gray (sum) & Gray (norm) \\
+\(K\) & Original & Midpoints & All ten new & Gray (sum) & Gray (norm) \\
 \midrule
 \tablerows{tables/06_hues.tex}%
 \bottomrule
 \end{tabular*}\par
-\endgroup
+\end{table}
 
 All ten seeds improved on the midpoints from \(K=1\) to 6 (mean \key{+38.09 pp}, paired 95\% CI 36.23--39.96). The gain persisted when hue gave no clue to the digit, reaching 24.67 pp for sum-matched gray and 24.86 pp for norm-matched gray. Yet at \(K=6\), only \key{44.71\%} of images were correct in every new hue.
 
-\sub{What the controlled comparisons establish}
-Spreading 2,400 exceptions over six alternatives improved accuracy on unseen test pairs by \key{38.81 pp}. Placement mattered even at fixed color-only loss. Midpoint success is consistent with local interpolation. How far this transfers beyond the synthetic palette remains open. Increasing \(K\) also reduces examples per alternative, and our intervals describe one split. We recommend reporting both mean accuracy and the fraction of images recognized across every recoloring.
+\balance
+\subsection{Findings and Limitations}
+The results support our fixed-budget hypothesis. Spreading 2,400 exceptions over six alternatives improved accuracy on unseen test pairs by \key{38.81 pp}. Adding more examples of one alternative helped the classifier recognize that color, yet its accuracy on unseen pairs remained low. For this task, covering several colors was more effective than quadrupling the number of exceptions in one color.
 
-\sub{Reproducibility and acknowledgments}
-The \artifact{docs/experiments.md}{experiment guide} records core settings and scores. The 102 core models logged 1,320 seconds of L4 training and validation, excluding setup, reruns and file access. The recorded test session took about 4.5 minutes. We adapted PRKAN~\cite{prkan}. OpenAI Codex assisted with code, execution, analysis, figures and writing. Claude assisted with placement and error analysis. Gemini reviewed that code. We checked predictions and recomputed metrics and paired intervals from saved outputs.
+The placement experiment helps interpret the gain. Moving a single alternative changed accuracy even at fixed color-only loss. Spreading distant colors while keeping the local images fixed produced no clear improvement at the center. Local interpolation could explain part of this pattern. Gains at probes whose closest neighbor stayed fixed suggest that other factors also matter.
 
-\bibliographystyle{unsrtnat}
+Two limitations matter for transfer. First, increasing \(K\) also reduces examples per alternative. Second, the new hues still lie between familiar colors on one synthetic palette. A test with a larger gap in hue space would help separate local interpolation from more general recognition of shape. The intervals here capture seed variation on one split.
+
+A high average score can conceal a failure in one color. We therefore recommend reporting both mean accuracy and the fraction of images recognized across every recoloring.
+
+\subsection{Reproducibility}
+The \artifact{docs/experiments.md}{experiment guide} records core settings and scores. The 102 core models logged 1,320 seconds of L4 training and validation, excluding setup, reruns and file access. The recorded test session took about 4.5 minutes.
+
+\section*{Author Contributions}
+\emph{Hongda Wu} built the experiment pipeline, ran the baseline, quantity and diversity studies, and performed the official evaluation. \emph{Jingyu He} proposed the topic, ran the weighting, reward, routing and architecture studies, and led the validation review, error analysis and placement experiment.
+
+\section*{Acknowledgment}
+We adapted PRKAN~\cite{prkan}. OpenAI Codex assisted with code, execution, analysis, figures and writing. Claude assisted with placement and error analysis. Gemini reviewed that code. We checked predictions and recomputed metrics and paired intervals from saved outputs.
+
+\bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}

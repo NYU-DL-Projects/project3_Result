@@ -4,7 +4,7 @@
 
 Hongda Wu · Jingyu He · NYU Deep Learning · Fall 2026
 
-**[Read the eight-page paper](report/report.pdf)** · [Find the evidence for each figure and table](docs/report_mapping.md) · [Reproduce the results](docs/reproduction.md) · [Browse the data](result/)
+**[Read the six-page IEEE paper](report.pdf)** · [Find the evidence for each figure and table](docs/report_mapping.md) · [Reproduce the results](docs/reproduction.md) · [Browse the data](result/) · [GitHub](https://github.com/NYU-DL-Projects/project3_Result.git)
 
 ![A handwritten zero classified as zero in nine colors and nine in the last color. Each label shows the color offset and prediction.](assets/failure_example.png)
 
@@ -37,7 +37,7 @@ python -m pip install -r requirements.txt
 python report/verify_results.py
 ```
 
-To rebuild the six tables, six figures and paper, install a full TeX Live distribution and run `make reproduce`. The new PDF goes to `report/build/report.pdf`. See the [step-by-step guide](docs/reproduction.md) for Python-only checks, protocol tests, exact inputs and fresh training.
+To rebuild the six tables, six figures and paper, install a full TeX Live distribution and run `make reproduce`. The build updates `report.pdf` at the repository root. The paper uses the two-column IEEE conference format on US Letter paper. See the [step-by-step guide](docs/reproduction.md) for Python-only checks, protocol tests, exact inputs and fresh training.
 
 ## What else did we learn?
 
@@ -55,16 +55,16 @@ To rebuild the six tables, six figures and paper, install a full TeX Live distri
 
 | Notebook | Question or comparison | Paper page | Run |
 |---|---|---:|---|
-| [01 · Baseline controls](notebooks/01_baselines.ipynb) | Perfect, 99% and independent colors | 3 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/01_baselines.ipynb) |
-| [02 · Quantity](notebooks/02_quantity.ipynb) | How many exceptions help with one alternative? | 3–4 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/02_quantity.ipynb) |
-| [03 · Diversity](notebooks/03_diversity.ipynb) | How much does spreading the same exceptions help? | 4–5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/03_diversity.ipynb) |
-| [04 · Weighted loss](notebooks/04_weighting.ipynb) | What changes if exceptions carry half the loss? | 7 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/04_weighting.ipynb) |
-| [05 · GRPO](notebooks/05_grpo.ipynb) | Does reward-based fine-tuning improve on supervised updates? | 7 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/05_grpo.ipynb) |
-| [06 · Routing](notebooks/06_uncertainty.ipynb) | Does sending uncertain cases to GRPO help? | 7 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/06_uncertainty.ipynb) |
-| [07 · Architectures](notebooks/07_architectures.ipynb) | Does the gain transfer to MLP, CNN and ViT? | 7 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/07_architectures.ipynb) |
-| [08 · Evaluation](notebooks/08_evaluation.ipynb) | Which models were evaluated on the official test? | 2–5, 7 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/08_evaluation.ipynb) |
-| [09 · Placement](notebooks/09_placement.ipynb) | Does spreading distant hues help if nearby examples stay fixed? | 6 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/09_placement.ipynb) |
-| [10 · New hues and gray](notebooks/10_unseen_hues.ipynb) | Does the effect extend to colors missing from training? | 8 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/10_unseen_hues.ipynb) |
+| [01 · Baseline controls](notebooks/01_baselines.ipynb) | Perfect, 99% and independent colors | 2 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/01_baselines.ipynb) |
+| [02 · Quantity](notebooks/02_quantity.ipynb) | How many exceptions help with one alternative? | 2–3 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/02_quantity.ipynb) |
+| [03 · Diversity](notebooks/03_diversity.ipynb) | How much does spreading the same exceptions help? | 2–4 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/03_diversity.ipynb) |
+| [04 · Weighted loss](notebooks/04_weighting.ipynb) | What changes if exceptions carry half the loss? | 4–5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/04_weighting.ipynb) |
+| [05 · GRPO](notebooks/05_grpo.ipynb) | Does reward-based fine-tuning improve on supervised updates? | 5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/05_grpo.ipynb) |
+| [06 · Routing](notebooks/06_uncertainty.ipynb) | Does sending uncertain cases to GRPO help? | 5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/06_uncertainty.ipynb) |
+| [07 · Architectures](notebooks/07_architectures.ipynb) | Does the gain transfer to MLP, CNN and ViT? | 5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/07_architectures.ipynb) |
+| [08 · Evaluation](notebooks/08_evaluation.ipynb) | Which models were evaluated on the official test? | 1–5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/08_evaluation.ipynb) |
+| [09 · Placement](notebooks/09_placement.ipynb) | Does spreading distant hues help if nearby examples stay fixed? | 4–5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/09_placement.ipynb) |
+| [10 · New hues and gray](notebooks/10_unseen_hues.ipynb) | Does the effect extend to colors missing from training? | 5–6 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/10_unseen_hues.ipynb) |
 
 Each notebook is self-contained. Use a Colab L4 or A100 for training. The checked-in working copy of 08 defaults to validation. Studies 05–07, 09 and 10 use validation only. The archived test is complete.
 
@@ -72,7 +72,8 @@ Each notebook is self-contained. Use a Colab L4 or A100 for training. The checke
 
 | Path | Contents |
 |---|---|
-| [report/](report/) | PDF, LaTeX, BibTeX, generated rows, figures and offline analysis |
+| [report.pdf](report.pdf) | Complete paper, including figures, tables and references |
+| [report/](report/) | LaTeX, BibTeX, generated rows, figures and offline analysis |
 | [notebooks/](notebooks/) | Ten Colab notebooks, [shared code](notebooks/study.py), [builder](notebooks/build_notebooks.py) and [tests](notebooks/verify.py) |
 | [result/](result/) | Full-run predictions, histories, per-seed measurements and release records |
 | [docs/](docs/) | Design, protocol, reproduction instructions and evidence by report page |

@@ -19,8 +19,9 @@ figures:
 
 paper:
 	cd report && latexmk -pdf -outdir=build -halt-on-error -interaction=nonstopmode report.tex
+	cp report/build/report.pdf report.pdf
 
-# Preserve the distributed PDF. A rebuild goes to report/build/report.pdf.
+# Update the root paper after the regenerated results pass verification.
 reproduce: tables figures
 	$(MAKE) verify
 	$(MAKE) paper
@@ -30,4 +31,4 @@ assets:
 	mkdir -p assets
 	pdftoppm -singlefile -scale-to 1404 -png report/figures/design.pdf assets/experiment_design
 	pdftoppm -singlefile -scale-to 1404 -png report/figures/diversity.pdf assets/main_results
-	pdftoppm -f 5 -l 5 -singlefile -r 216 -x 216 -y 390 -W 1404 -H 188 -png report/report.pdf assets/failure_example
+	pdftoppm -f 4 -l 4 -singlefile -r 216 -x 182 -y 133 -W 1472 -H 192 -png report.pdf assets/failure_example

@@ -1,6 +1,6 @@
 # Experiment guide
 
-[Paper](../report/report.pdf) · [Reproduction](reproduction.md) · [Evaluation protocol](evaluation_protocol.md) · [Results](../result/)
+[Paper](../report.pdf) · [Reproduction](reproduction.md) · [Evaluation protocol](evaluation_protocol.md) · [Results](../result/)
 
 ## Data and controls
 

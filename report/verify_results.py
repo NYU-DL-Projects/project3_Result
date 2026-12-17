@@ -10,27 +10,32 @@ import pandas as pd
 from evidence import CORE, ROOT, Evidence, HERE, KS, MAIN, RING, close, fmt, group, paired
 from make_tables import TABLES, build
 
-PAGES = (HERE/'report.tex').read_text().split(r'\nextpage' + '\n')
+# IEEE two-column floats can move independently of their discussion.
+# Anchor the numerical checks to the eight numbered sections, including
+# the abstract with Section I and the acknowledgments with Section VIII.
+SOURCE = (HERE/'report.tex').read_text()
+front, *SECTIONS = re.split(r'(?m)^\\section\{', SOURCE)
+SECTIONS[0] = front + SECTIONS[0]
 
 
-def reported(page, *strings):
+def reported(section, *strings):
     """A changed estimate should invalidate the corresponding printed number."""
     for value in strings:
         pattern = r'(?<![\d.])' + re.escape(str(value)) + r'(?!\d)'
-        if not re.search(pattern, PAGES[page - 1]):
-            raise ValueError(f'Page {page} is missing the recomputed value {value}')
+        if not re.search(pattern, SECTIONS[section - 1]):
+            raise ValueError(f'Section {section} is missing the recomputed value {value}')
 
 
-def interval(page, gains, show_sd=False):
+def interval(section, gains, show_sd=False):
     mean, sd, low, high = paired(gains)
-    reported(page, fmt(mean), fmt(low), fmt(high))
+    reported(section, fmt(mean), fmt(low), fmt(high))
     if show_sd:
-        reported(page, fmt(sd))
+        reported(section, fmt(sd))
     return f'{mean:+.2f} pp [{low:.2f}, {high:.2f}]'
 
 
 def quantities(e):
-    """Pages 1–4, including the comparisons with different numbers of seeds."""
+    """Sections I–IV, including the comparisons with different numbers of seeds."""
     val, test = e.val, e.test
     entropies = []
     for k in KS:
@@ -268,13 +273,13 @@ def check_archive():
 
 
 def verify():
-    assert len(PAGES) == 8
+    assert len(SECTIONS) == 8
     check_archive()
     e = Evidence()
     print('Checked 211 validation histories, 3,632 epochs, 102 test runs and 30 transfer models.')
     build(e, check=True)
     for i, name in enumerate(TABLES, 1):
-        assert f'tables/{i:02d}_{name.__name__}.tex' in (HERE/'report.tex').read_text()
+        assert f'tables/{i:02d}_{name.__name__}.tex' in SOURCE
     for check in (quantities, colors, placement, weighting, policy, transfer):
         check(e)
     print('Verified report statistics from archived results without model inference.')
