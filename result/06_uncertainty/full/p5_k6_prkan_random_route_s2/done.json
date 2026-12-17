@@ -1,0 +1,14 @@
+{
+  "aligned": 99.22500000000001,
+  "all_colors": 89.5275,
+  "close_probe": 77.79456193353475,
+  "close_views": 662,
+  "conflict": 88.45,
+  "flip": 16.30833333333333,
+  "measured_seconds": 5.517898964999858,
+  "probe": 83.29166666666666,
+  "seen_alt": 91.02916666666665,
+  "shared_alt": 92.27499999999999,
+  "train_seconds": 5.1307359139998425,
+  "worst_probe": 47.5
+}

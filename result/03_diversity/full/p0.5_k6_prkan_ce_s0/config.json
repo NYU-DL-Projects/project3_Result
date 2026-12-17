@@ -1,0 +1,28 @@
+{
+  "batch": 256,
+  "clip": 0.2,
+  "dataset_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+  "decay": 0.0001,
+  "epochs": 20,
+  "gap": 0.1,
+  "group": 8,
+  "kl": 0.01,
+  "lr": 0.001,
+  "mode": "full",
+  "n_train": 48000,
+  "n_val": 4000,
+  "probe": [
+    7,
+    8,
+    9
+  ],
+  "run": {
+    "k": 6,
+    "method": "ce",
+    "model": "prkan",
+    "p": 0.5,
+    "seed": 0
+  },
+  "split_seed": 181,
+  "version": "v1"
+}

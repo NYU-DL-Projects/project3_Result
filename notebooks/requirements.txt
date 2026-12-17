@@ -1,0 +1,5 @@
+# Optional local protocol tests with Python 3.12. Colab supplies its own runtime.
+-r ../requirements.txt
+nbformat==5.10.4
+ipython==9.5.0
+torch==2.4.1

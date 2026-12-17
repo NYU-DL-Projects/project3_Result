@@ -1,0 +1,10 @@
+# Keep the original Colab export byte-exact on every platform.
+/result/*/full/** -text
+/docs/provenance/*.json -text
+*.pdf binary
+*.png binary
+*.npz binary
+*.py text eol=lf
+*.tex text eol=lf
+*.md text eol=lf
+Makefile text eol=lf

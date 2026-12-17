@@ -1,0 +1,5 @@
+# Offline verification and figure generation, tested with Python 3.12.
+numpy==2.0.1
+scipy==1.16.1
+pandas==2.3.2
+matplotlib==3.10.5

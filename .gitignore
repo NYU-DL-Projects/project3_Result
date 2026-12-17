@@ -1,0 +1,30 @@
+# Local working files
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.pytest_cache/
+.vscode/
+.idea/
+# Colab downloads, weights and scratch work stay outside the release
+/data/
+/checkpoints/
+/result/*/smoke/
+/result/*/full/retrained_validation/
+*.pt
+*.pth
+*.ckpt
+*.zip
+# Generated LaTeX files
+/report/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
