@@ -2,25 +2,27 @@
 
 **Counterexample diversity and placement on Colored MNIST**
 
-Hongda Wu · Jingyu He · NYU Deep Learning · Fall 2026
+Hongda Wu ([@soraber](https://github.com/soraber)) · Jingyu He · NYU Deep Learning · Fall 2026
 
-**[Read the six-page IEEE paper](report.pdf)** · [Find the evidence for each figure and table](docs/report_mapping.md) · [Reproduce the results](docs/reproduction.md) · [Browse the data](result/) · [GitHub](https://github.com/NYU-DL-Projects/project3_Result.git)
+**[Read the six-page IEEE paper](report.pdf)** · [Verify the results](#verify-the-paper-on-a-laptop) · [Find each figure and table](docs/report_mapping.md) · [Browse the data](result/) · [Run in Colab](#experiments)
 
 ![A handwritten zero classified as zero in nine colors and nine in the last color. Each label shows the color offset and prediction.](assets/failure_example.png)
 
-*The handwriting never changes. At the last color, the classifier reads this zero as a nine.* [Test image 13, seed 0](result/03_diversity/full/p5_k6_prkan_ce_s0/test_failures.png)
+*The classifier reads the same handwritten zero correctly in nine colors. In yellow-green, it predicts a nine.* [Test image 13, seed 0](result/03_diversity/full/p5_k6_prkan_ce_s0/test_failures.png)
 
 ## How should we spend 2,400 counterexamples?
 
-Color alone predicts the training label 95% of the time. We give the same 2,400 exceptions among 48,000 images **one, three or six extra colors per digit**. We then test on three digit–color combinations per digit that all three conditions withheld.
+Each digit has a dominant color in 95% of its training images. We recolor the same 2,400 exceptions among 48,000 images, giving each digit **one, three or six extra colors**. We train a PRKAN classifier from scratch in each condition and evaluate it on the same 30 digit–color pairs withheld from training.
 
-**Six alternatives beat one by 38.81 percentage points** on the official MNIST test. Every paired seed improved. The 95% paired Student t interval is 36.03 to 41.59 points. Even at six alternatives, fewer than half of test images were recognized correctly in every color.
+**Held-out accuracy rose from 31.59% to 70.40%** on the official MNIST test. All ten paired seeds improved, with a mean gain of **38.81 percentage points** (95% paired *t* interval 36.03–41.59). Even at six alternatives, fewer than half of test images were recognized correctly in every color.
 
-| Extra colors per digit | Held-out accuracy ± seed SD | Prediction changed | Correct in all ten colors |
+| Extra colors per digit | Held-out accuracy ± seed SD | Flip rate | Correct in all ten colors |
 |---:|---:|---:|---:|
 | 1 | 31.59% ± 7.92% | 68.33% | 0.10% |
 | 3 | 51.94% ± 11.34% | 47.90% | 10.55% |
 | 6 | **70.40% ± 9.95%** | **29.34%** | **43.21%** |
+
+Held-out accuracy gives each of the 30 pairs equal weight. The flip rate measures how often a held-out color changes the prediction relative to the digit’s dominant color. The last column counts an image only if all ten predictions are correct.
 
 ![Held-out accuracy by rate and diversity, and the ten paired gains at a fixed 5% exception budget.](assets/main_results.png)
 
@@ -28,13 +30,28 @@ Color alone predicts the training label 95% of the time. We give the same 2,400 
 
 ## Verify the paper on a laptop
 
-Use Python 3.12 from the repository root. The audit reads the included predictions and logs. Once the packages are installed it works offline, without Colab, model weights or a dataset download.
+The verifier recomputes the paper’s statistics from saved predictions and training logs. It runs offline after setup, without a GPU, model weights or an MNIST download.
+
+Clone the repository, or skip this step if you are already in its root folder.
 
 ```sh
-python3 -m venv .venv
+git clone https://github.com/NYU-DL-Projects/project3_Result.git
+cd project3_Result
+```
+
+Use Python 3.12. On macOS or Linux, run
+
+```sh
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python report/verify_results.py
+```
+
+The verifier checks 1,597 archived files and all six tables. Look for the following line in its output.
+
+```text
+Official paired gain: +38.81 pp [36.03, 41.59]
 ```
 
 To rebuild the six tables, six figures and paper, install a full TeX Live distribution and run `make reproduce`. The build updates `report.pdf` at the repository root. The paper uses the two-column IEEE conference format on US Letter paper. See the [step-by-step guide](docs/reproduction.md) for Python-only checks, protocol tests, exact inputs and fresh training.
@@ -53,6 +70,8 @@ To rebuild the six tables, six figures and paper, install a full TeX Live distri
 
 [Study designs and settings](docs/experiments.md) · [Training order and Drive layout](docs/reproduction.md#fresh-training-on-colab)
 
+For a fresh run, choose a Colab L4 or A100 and a separate Drive workspace. Start with notebook 01 in `MODE = 'smoke'` to check the setup. Training notebooks download MNIST once and reuse compatible checkpoints under `MyDrive/DL_Project3/`.
+
 | Notebook | Question or comparison | Paper page | Run |
 |---|---|---:|---|
 | [01 · Baseline controls](notebooks/01_baselines.ipynb) | Perfect, 99% and independent colors | 2 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/01_baselines.ipynb) |
@@ -66,7 +85,10 @@ To rebuild the six tables, six figures and paper, install a full TeX Live distri
 | [09 · Placement](notebooks/09_placement.ipynb) | Does spreading distant hues help if nearby examples stay fixed? | 4–5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/09_placement.ipynb) |
 | [10 · New hues and gray](notebooks/10_unseen_hues.ipynb) | Does the effect extend to colors missing from training? | 5–6 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/10_unseen_hues.ipynb) |
 
-Each notebook is self-contained. Use a Colab L4 or A100 for training. The checked-in working copy of 08 defaults to validation. Studies 05–07, 09 and 10 use validation only. The archived test is complete.
+**Evaluation prerequisites**
+
+- **08** defaults to validation. Complete 01–04 for the core review or 01–07 for the 171-run review. The [official test results](result/08_evaluation/full/test/all_runs.csv) are already included. Keep `OPEN_TEST = False` when reviewing validation.
+- **10** reuses 30 full-run checkpoints from 02–03. Set `RETRAINED = True` for independently trained models. The default checks the original release hashes. To verify Table VI without checkpoints, use the [offline verifier](#verify-the-paper-on-a-laptop).
 
 ## Repository guide
 
