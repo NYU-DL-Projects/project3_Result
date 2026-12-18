@@ -2,7 +2,7 @@
 
 **Counterexample diversity and placement on Colored MNIST**
 
-Hongda Wu ([@soraber](https://github.com/soraber)) · Jingyu He · NYU Deep Learning · Fall 2026
+Hongda Wu ([@soraber](https://github.com/soraber)) · Jingyu He ([@Sorry-Monkey](https://github.com/Sorry-Monkey)) · NYU Deep Learning · Fall 2026
 
 **[Read the six-page IEEE paper](report.pdf)** · [Verify the results](#verify-the-paper-on-a-laptop) · [Find each figure and table](docs/report_mapping.md) · [Browse the data](result/) · [Run in Colab](#experiments)
 
