@@ -14,7 +14,7 @@ Hongda Wu ([@soraber](https://github.com/soraber)) · Jingyu He · NYU Deep Lear
 
 Each digit has a dominant color in 95% of its training images. We recolor the same 2,400 exceptions among 48,000 images, giving each digit **one, three or six extra colors**. We train a PRKAN classifier from scratch in each condition and evaluate it on the same 30 digit–color pairs withheld from training.
 
-**Held-out accuracy rose from 31.59% to 70.40%** on the official MNIST test. All ten paired seeds improved, with a mean gain of **38.81 percentage points** (95% paired *t* interval 36.03–41.59). Even at six alternatives, fewer than half of test images were recognized correctly in every color.
+**Held-out accuracy rose from 31.59% to 70.40%** on the official MNIST test. All ten paired seeds improved, with a mean gain of **38.81 percentage points** (95% paired *t* interval 36.03–41.59). Even with six extra colors, the model recognized only **43.21%** of test images in every color.
 
 | Extra colors per digit | Held-out accuracy ± seed SD | Flip rate | Correct in all ten colors |
 |---:|---:|---:|---:|
@@ -61,14 +61,16 @@ To rebuild the six tables, six figures and paper, install a full TeX Live distri
 ![At fixed 95% alignment, 240 exceptions for digit zero are split over one, three or six colors.](assets/experiment_design.png)
 
 - **Quantity and diversity.** On three matched validation seeds, 2,400 exceptions spread over six alternatives reached 68.43%. Four times as many exceptions concentrated in one alternative reached 38.01%.
-- **Location.** Moving one alternative next to an unseen color improved accuracy there by 57.84 points on validation. Spreading distant examples with the nearby examples fixed changed center accuracy by just +0.68 points (95% interval −1.49 to +2.86).
+- **Color placement.** Moving the extra color from offset 1 to 6 raised validation accuracy at offset 7 by 57.84 points. At the center (offset 8), the nearest training color stayed two steps away, but the model now saw a color that close on each side. Accuracy there rose 17.28 points. [Spreading only the distant examples](result/09_placement/full/validation/placement_paired.csv) changed center accuracy by +0.68 points (95% interval −1.49 to +2.86).
 - **Loss and model choice.** Weighting improved all 18 paired test comparisons. On validation, all four architectures benefited from diversity. The CNN reached 87.14% at six alternatives.
-- **Reward-based training.** Most groups of eight predictions received identical rewards. GRPO added at most 1.09 points on average over its matched supervised control.
+- **Reward-based training.** At 1% and 5% counterexamples, [GRPO](result/05_grpo/full/validation/paired.csv) trailed ordinary cross-entropy by 2.26 and 0.28 points on validation. Weighted GRPO improved on weighted cross-entropy by 1.09 and 0.88 points, respectively. Each comparison used three paired seeds.
 - **Entirely new hues.** After the test, we evaluated 30 frozen models on validation. Rotating the palette by 18° gave ten new hues. Accuracy rose from 43.61% to 81.70%, but only 44.71% of images passed every new hue. The new hues measure interpolation.
 
 ## Experiments
 
 [Study designs and settings](docs/experiments.md) · [Training order and Drive layout](docs/reproduction.md#fresh-training-on-colab)
+
+Training and validation across 211 distinct runs or stages (3,632 epochs) took **0.72 L4 GPU-hours**. The logs exclude setup, file transfers, reruns, idle time and separate evaluations in 08 and 10.
 
 For a fresh run, choose a Colab L4 or A100 and a separate Drive workspace. Start with notebook 01 in `MODE = 'smoke'` to check the setup. Training notebooks download MNIST once and reuse compatible checkpoints under `MyDrive/DL_Project3/`.
 
@@ -82,7 +84,7 @@ For a fresh run, choose a Colab L4 or A100 and a separate Drive workspace. Start
 | [06 · Routing](notebooks/06_uncertainty.ipynb) | Does sending uncertain cases to GRPO help? | 5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/06_uncertainty.ipynb) |
 | [07 · Architectures](notebooks/07_architectures.ipynb) | Does the gain transfer to MLP, CNN and ViT? | 5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/07_architectures.ipynb) |
 | [08 · Evaluation](notebooks/08_evaluation.ipynb) | Which models were evaluated on the official test? | 1–5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/08_evaluation.ipynb) |
-| [09 · Placement](notebooks/09_placement.ipynb) | Does spreading distant hues help if nearby examples stay fixed? | 4–5 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/09_placement.ipynb) |
+| [09 · Placement](notebooks/09_placement.ipynb) | Does spreading distant hues help if nearby examples stay fixed? | 4–6 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/09_placement.ipynb) |
 | [10 · New hues and gray](notebooks/10_unseen_hues.ipynb) | Does the effect extend to colors missing from training? | 5–6 | [Open in Colab ↗](https://colab.research.google.com/github/NYU-DL-Projects/project3_Result/blob/main/notebooks/10_unseen_hues.ipynb) |
 
 **Evaluation prerequisites**

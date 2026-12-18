@@ -150,6 +150,13 @@ def colors(e):
 
 def placement(e):
     scores = e.ring
+    # Signed ring steps from offset 8 identify which side each training color is on.
+    for run_id, arm in scores.arm.items():
+        if arm in ('A', 'B'):
+            seen = np.flatnonzero(e.counts[run_id])
+            steps = (seen - 8 + 5) % 10 - 5
+            assert_array_equal(steps, [2, 3] if arm == 'A' else [2, -2])
+            assert min(abs((seen - 7 + 5) % 10 - 5)) == (3 if arm == 'A' else 1)
     reference = pd.read_csv(RING/'placement_paired.csv')
     for metric in ('offset_7','center','offset_9','all_ten'):
         grid = scores.pivot(index='seed', columns='arm', values=metric)
@@ -209,7 +216,18 @@ def policy(e):
         for method, control in [('grpo','ft_ce'),('weighted_grpo','ft_weighted')]:
             m = group(e.val, rate, 6, method=method)
             ref = group(e.val, rate, 6, method=control)
-            lifts.append(((m.probe-ref.probe).mean(), method))
+            gains = m.probe - ref.probe
+            lift = gains.mean()
+            lifts.append((lift, method))
+            # The paper states the direction in words and prints the magnitude.
+            if method == 'grpo':
+                assert lift < 0
+            else:
+                assert lift > 0
+                if rate == 1:
+                    assert (gains > 0).sum() == 2
+            reported(7, fmt(abs(lift)))
+            print(f'{rate}% {method} vs {control}: {lift:+.2f} pp')
             logs = [e.history[f'p{rate}_k6_prkan_{method}_s{s}'] for s in range(3)]
             ties.append(np.mean([h.equal_rewards_pct.mean() for h in logs]))
         for seed in range(3):
@@ -237,9 +255,16 @@ def transfer(e):
             reported(1, fmt(scores[1].mean()), fmt(scores[6].mean()))
             print('New hues:', interval(8, gains))
     reported(8, *results.values(), fmt(e.hues.query('k == 6').midpoint_all_ten.mean()))
-    seconds = sum(e.history[name].elapsed_s.sum() for name in e.test.index)
-    reported(8, f'{seconds:,.0f}')
-    print(f'Core training and validation from epoch logs: {seconds:.2f} s')
+
+
+def timing(e):
+    # Count each saved training stage once, even if multiple studies reuse it.
+    core = sum(e.history[name].elapsed_s.sum() for name in e.test.index)
+    total = sum(hist.elapsed_s.sum() for hist in e.history.values())
+    epochs = sum(map(len, e.history.values()))
+    reported(8, f'{core:,.0f}', len(e.history), f'{epochs:,}', fmt(total / 3600))
+    print(f'Training and validation: {core:.2f} s for core runs, '
+          f'{total:.2f} s ({total/3600:.2f} GPU-hours) across all runs.')
 
 
 def check_archive():
@@ -280,7 +305,7 @@ def verify():
     build(e, check=True)
     for i, name in enumerate(TABLES, 1):
         assert f'tables/{i:02d}_{name.__name__}.tex' in SOURCE
-    for check in (quantities, colors, placement, weighting, policy, transfer):
+    for check in (quantities, colors, placement, weighting, policy, transfer, timing):
         check(e)
     print('Verified report statistics from archived results without model inference.')
 

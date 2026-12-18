@@ -45,12 +45,14 @@ shortcut learning, spurious correlations, compositional generalization, Colored 
 \section{Introduction}
 The classifier read the handwritten zero in Fig.~\ref{fig:errors} correctly in nine colors. When we changed the ink to yellow-green, it read the same loop as a nine. During training, yellow-green was the usual color for nines. How should we choose examples to teach the classifier to recognize a zero in any color?
 
-We colored the strokes of MNIST digits~\cite{lecun} and kept the original labels. Each digit had a usual color. An image in any other color was a \emph{counterexample} to the rule that color predicts the digit. We expected more red zeros, for instance, to help the model recognize red zeros. Our hypothesis was that splitting those same examples across several colors would help the model recognize zeros in colors it had seen only on other digits. We also asked whether it helped to have seen a similar shade.
+We colored MNIST digits~\cite{lecun} and kept their labels. Each digit had a usual color. An image in another color was a \emph{counterexample} to the rule that color predicts the digit. We expected red zeros to help the model recognize other red zeros. We hypothesized that spreading those same examples across several colors would also help it recognize zeros in colors it had seen only on other digits.
+
+Across ten paired seeds, increasing the number of extra colors per digit from one to six raised accuracy on unseen pairs by 38.81 percentage points. Even then, the model recognized only 43.21\% of test images in every color.
 
 \subsection{Related work}
 Nam et al.~\cite{nam} found that accuracy dropped when color stopped predicting the digit. Lee et al.~\cite{lee} distinguished how many different counterexamples a model sees from how often it sees them. Uselis et al.~\cite{uselis} varied the combinations available during training. On Colored MNIST with 60,000 samples, increasing the number of colors per digit from four to eight raised ResNet-50 accuracy on unseen combinations from 66.0\% to 95.1\%.
 
-In our main comparison, we recolored the same images and tested the same unseen pairs. Guessing by color alone gave 95\% training accuracy in every case. We examined how much information color gave about the other 5\% and whether the distance between colors affected recognition.
+In our main comparison, we held the handwriting and evaluation pairs fixed. Guessing by color alone gave 95\% training accuracy in each case. We also tested whether seeing a similar shade helped.
 
 \section{Experimental Design}
 \subsection{How we colored the digits}
@@ -211,7 +213,7 @@ Arm & +1 & +2 & +3 & +4 & +5 & +6 & +7 & \textbf{+8} & +9 \\
 \end{figure*}
 
 \subsection{Moving one color closer}
-In A, we put all 240 counterexamples at offset 1. In B, we moved them to offset 6. In both cases, the best classifier using only color achieved 95\% accuracy and a loss of \(H(Y\mid C)=0.199\) nats. The move improved accuracy at the adjacent offset 7 by 57.84 pp (95\% CI 53.22 to 62.46). At the center, accuracy rose 17.28 pp (CI 11.52 to 23.04).
+We moved all 240 counterexamples per digit from offset 1 (A) to offset 6 (B). In both cases, color alone gave 95\% accuracy and a minimum loss of \(H(Y\mid C)=0.199\) nats. Accuracy rose by 57.84 pp at offset 7 (95\% CI 53.22 to 62.46) and by 17.28 pp at the center (CI 11.52 to 23.04). At offset 7, the distance to the nearest training color fell from three steps to one. At offset 8, it stayed at two steps.
 
 \subsection{Spreading out the distant examples}
 In C and D, every training image within three steps of the center kept its color (offsets 0, 1, 5 and 6). C put the remaining 120 examples at offset 3. D split them evenly across offsets 2, 3 and 4, raising \(H(Y\mid C)\) from 0.261 to 0.288 nats.
@@ -267,15 +269,19 @@ Model & Parameters & \(K=1\) & \(K=3\) & \(K=6\) & Gain (pp) \\
 All four improved from \(K=1\) to 6. The CNN with two convolutional layers scored highest. Tuning each model separately could change the ranking.
 
 \subsection{Why reward-based updates helped little}
-After six epochs of CE, we trained for six more with CE or a single-step version of group relative policy optimization (GRPO)~\cite{grpo}. We compared both methods with and without weighting at 1\% and 5\% (\(K=6\)) on validation data.
+After six epochs of CE, we trained for six more with CE or a single-step version of group relative policy optimization (GRPO)~\cite{grpo}. Both used a learning rate of 0.0003. For GRPO, we set the clipping threshold to 0.2 and the Kullback--Leibler penalty to 0.01 relative to the frozen epoch 6 model.
 
-GRPO sampled eight labels per image. A correct guess earned one point and a wrong guess zero. We standardized rewards within each group. When all eight guesses were right or all eight were wrong, none had an advantage. Across settings, the average share of such groups was 95--99\%. The largest mean gain over matched CE was 1.09 pp, with weighting. We used a learning rate of 0.0003, a clipping threshold of 0.2 and a Kullback--Leibler penalty of 0.01 against the frozen epoch 6 model.
+GRPO sampled eight labels per image. A correct guess earned one point and a wrong guess earned zero. We standardized rewards within each group. In 95--99\% of groups on average, all eight guesses were right or all were wrong, so none had a relative advantage.
 
-We also tried GRPO only when the two most likely digits differed in probability by at most 0.10. Just 23--83 of 48,000 images qualified per run, too few to distinguish this rule reliably from random selection.
+With \(K=6\), we compared validation accuracy on held-out pairs across three matched seeds. At 1\% and 5\% counterexamples, GRPO trailed ordinary CE by 2.26 and 0.28 pp, respectively. Weighted GRPO improved on weighted CE by 1.09 and 0.88 pp at the same rates. At 1\%, only two of three seeds benefited from weighted GRPO.
+
+We also tried GRPO only when the two most likely digits differed in probability by at most 0.10. Just 23--83 of 48,000 images qualified per run, too few for a reliable comparison with random selection.
 
 \section{Discussion and Conclusion}
 \subsection{Colors absent from the entire training set}
-The model had seen each held-out color on other digits. Would the gain persist for colors it had never seen? After the official test, we ran a separate experiment on the 4,000 validation images. We reused all 30 PRKAN models trained with ordinary CE at 5\% and first reproduced all 1.2 million archived predictions on the original palette.
+The model had seen each held-out color on other digits. Would the gain persist for colors it had never seen? We explored this question after the official test using validation data alone.
+
+We reused all 30 PRKAN models trained with ordinary CE at 5\%. On the 4,000 validation images, we first reproduced all 1.2 million archived predictions on the original palette.
 
 We rotated the palette by \(18^\circ\) to place each new hue halfway between two familiar hues. We also rendered each image in two grays, matching either the original RGB channel sum or the RGB norm. In Table~\ref{tab:hues}, ``Original'' and ``Midpoints'' average all ten colors in each palette. ``All ten new'' requires ten correct answers per image. Each gray column uses one view.
 
@@ -300,14 +306,16 @@ With six extra colors, the mean validation accuracies on the original and new pa
 \subsection{What the results tell us about shape and color}
 Given 240 counterexamples per digit in this setting, we would put 40 in each of six colors. That choice improved accuracy on unseen test pairs by \key{38.81 pp} over putting all 240 in one color. On three validation seeds, it also worked better than quadrupling the number of counterexamples in one color. Those additional examples mainly helped the model recognize the one extra color it had seen.
 
-The model may have learned to interpolate between familiar colors. For example, a model that has seen a zero in two shades might recognize it in a shade between them. Moving one training color closer helped even when the minimum loss using only color stayed fixed. Spreading out distant examples while keeping nearby examples fixed gave no clear improvement at the center. In the main study, some gains persisted even when the closest familiar color stayed the same, so distance to that color alone leaves part of the gain unexplained.
+Why did accuracy rise 17.28 pp at the center when the nearest training color was just as close in both cases? In A and B, the usual color at offset 0 was two steps from the center at offset 8. B added a second familiar color at offset 6, two steps away on the other side. Seeing familiar colors on both sides may help the model interpolate between them. The experiment cannot establish that mechanism on its own.
+
+Spreading out distant examples while keeping nearby ones fixed gave no clear gain at the center. In the main study, some gains persisted even when the closest familiar color stayed the same. Distance to that color alone leaves part of the gain unexplained.
 
 At a fixed budget, each extra color gets fewer examples as \(K\) increases. We cannot separate those two changes here. The ten new hues also lie between familiar colors on one synthetic palette. Testing a wider gap in the circle would help distinguish interpolation from recognition based on shape. Our intervals describe variation across seeds on one data split.
 
 For the zero in Fig.~\ref{fig:errors}, the model scored 90\% across colors. A single mistake meant it failed the stricter test of recognizing the same handwriting in every color. At \(K=6\), the fraction of test images that passed averaged 43.21\% over ten seeds. We recommend reporting both scores.
 
 \subsection{Reproducibility}
-The \artifact{docs/experiments.md}{experiment guide} lists the settings and scores. Training and validation for the 102 core models took 1,320 seconds on an L4, excluding setup, reruns and file access. The recorded test session took about 4.5 minutes.
+The \artifact{docs/experiments.md}{experiment guide} lists the settings and scores. Across 211 runs or training stages (3,632 epochs), the logs record about 0.72 GPU-hours of training and validation on an NVIDIA L4. This includes 1,320 seconds for the 102 core models and excludes setup, file transfers, reruns and idle time. The separate official test took about 4.5 minutes.
 
 \section*{Author Contributions}
 \emph{Hongda Wu} built the experiment pipeline, ran the baseline, quantity and diversity studies, and evaluated the models on the official test set. \emph{Jingyu He} proposed the topic, ran the weighting, reward, routing and architecture studies, and led the validation review, error analysis and placement experiment.

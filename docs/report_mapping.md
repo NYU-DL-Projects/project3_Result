@@ -34,9 +34,10 @@ Use `python report/verify_results.py` to audit the frozen evidence. [evidence.py
 |---|---|---|
 | 1–3 | `quantities` | Compare empirical conditional entropy with the analytic formula. Recompute baseline and quantity contrasts, the ten paired gains, and 5% K = 6 versus 20% K = 1 on three shared validation seeds. [02 validation](../result/02_quantity/full/validation/runs.csv) · [03 validation](../result/03_diversity/full/validation/runs.csv) |
 | 3–4 | `colors` | Recompute error shares, adjacent cells, transition groups and [sole-neighbor effects](../result/03_diversity/full/test/sole_neighbor.csv) from each test palette and prediction array. |
-| 4–5 | `placement` | Match A–D by seed 10–19 and check all 12 contrasts including the center's five positive and five negative changes. |
+| 4–6 | `placement` | Check the distances to training colors at offsets 7 and 8 in A and B. Match A–D by seeds 10–19 and check all 12 contrasts, including the center's five positive and five negative changes. |
 | 4–5 | `weighting` | Recompute all 18 paired gains, aligned-accuracy trade-offs, the weighting interaction, epoch-5 to epoch-20 changes and model rankings. |
-| 5 | `policy` | [05 branches](../result/05_grpo/full/validation/runs.csv) and [06 branches](../result/06_uncertainty/full/validation/runs.csv). Read `equal_rewards_pct` and `routed_pct` from histories. A percentage times 480 gives a count out of 48,000. |
-| 5–6 | `transfer` | Check all seven transfer measures, seed intervals, the two gray gains and the sum of `elapsed_s` over the 102 core histories. |
+| 5 | `policy` | Recompute all four [GRPO comparisons](../result/05_grpo/full/validation/paired.csv) against the corresponding supervised controls. Check reward ties and [routing](../result/06_uncertainty/full/validation/runs.csv) from the epoch logs. |
+| 5–6 | `transfer` | Check all seven transfer measures, seed intervals and the two gray gains. |
+| 6 | `timing` | Sum `elapsed_s` over the 102 core histories and separately over all 211 histories. Divide the full total by 3,600 for L4 GPU-hours. |
 
 The [bibliography](../report/references.bib) identifies the sources of published comparisons on pages 1 and 2. The [protocol](evaluation_protocol.md) records the approximate original test-session duration. Citations, human contributions and wall-clock estimates are historical information outside the statistical reconstruction.

@@ -43,7 +43,7 @@ Counts include reused controls in the first column and count each fitted model o
 | [09](../notebooks/09_placement.ipynb) | 40 | 40 | Four ordered-palette arms × seeds 10–19. Preserve the same images near offset 8 for C and D. |
 | [10](../notebooks/10_unseen_hues.ipynb) | 30 | 0 | Reuse 5% PRKAN CE models from 02–03, K = 1, 3, 6, seeds 0–9. Compare 22 recolorings per validation image. |
 
-The experiment count is **211 distinct runs or stages, 3,632 epochs**. The original core training and validation histories sum to 1,320.20 seconds for 102 models. Logs for 01–07 sum to 2,057.84 seconds, plus 522.48 seconds in 09. These are unique-run measurements. Setup, repeated runs, transfers and idle time add to billed usage.
+The 211 distinct runs or stages cover **3,632 epochs**. Training and validation took 2,057.84 seconds in 01–07 and 522.48 seconds in 09, totaling **2,580.32 seconds (0.72 L4 GPU-hours)**. That total includes the 1,320.20 seconds for the 102 core models. It excludes setup, reruns, transfers, idle time and separate evaluations in 08 and 10.
 
 ## How to read the extensions
 
@@ -58,6 +58,6 @@ The experiment count is **211 distinct runs or stages, 3,632 epochs**. The origi
 | C | 40 | 0 | 120 | 0 | 40 | 40 |
 | D | 40 | 40 | 40 | 40 | 40 | 40 |
 
-A and B preserve both the top-1 accuracy and the minimum color-only loss. C and D preserve all examples within three ring steps of offset 8. D minus C at offset 8 is the central placement comparison. [Paired placement results](../result/09_placement/full/validation/placement_paired.csv)
+A and B preserve both the top-1 accuracy and the minimum color-only loss. For offset 7, the nearest training color moves from three steps away to one. For offset 8, the usual color at offset 0 stays two steps away. B adds an equally close color at offset 6 on the other side. C and D preserve all examples within three ring steps of offset 8. D minus C at offset 8 is the central placement comparison. [Paired placement results](../result/09_placement/full/validation/placement_paired.csv)
 
 **New hues.** We rotate the whole palette by 18°, placing each new hue halfway between two original hues. The grays use equal channels of 0.5 or √(0.25 + 0.46²/2), preserving the original channel sum or norm, respectively. The first ten views replay offsets by digit. The next ten use fixed new hues for all digits. The final two are the gray controls. These are post hoc validation measurements.
