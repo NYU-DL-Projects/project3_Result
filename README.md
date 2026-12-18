@@ -8,7 +8,7 @@ Hongda Wu ([@soraber](https://github.com/soraber)) · Jingyu He · NYU Deep Lear
 
 ![A handwritten zero classified as zero in nine colors and nine in the last color. Each label shows the color offset and prediction.](assets/failure_example.png)
 
-*The classifier reads the same handwritten zero correctly in nine colors. In yellow-green, it predicts a nine.* [Test image 13, seed 0](result/03_diversity/full/p5_k6_prkan_ce_s0/test_failures.png)
+*The classifier reads this zero correctly in nine colors. In yellow-green, it predicts a nine. That gives this image 90% accuracy across colors, but it fails the all-ten test.* [Figure 4 in the paper](report.pdf) · [Test image 13, seed 0](result/03_diversity/full/p5_k6_prkan_ce_s0/test_failures.png)
 
 ## How should we spend 2,400 counterexamples?
 
